@@ -774,7 +774,7 @@ void Analyzer::collect_globals() {
         // シンボルを，関数本体の名前解決で探す範囲(スコープ)に登録してから本体の文を検査する
         else if (child->kind == ND_FUNC_DEF) {
             // mainの場合 (出力先ごとに決まった形でだけ定義できる．ROMは値を受け渡す呼び出し元が存在しないため戻り値も引数も持たず，
-            //  実行ファイルはQosmosがプロセスへコマンド名と引数を渡し，mainの戻り値を終了状態として受け取る)
+            //  実行ファイルは，Qosmosがプロセスへ渡すコマンド名と引数をmainで受け取り，mainの戻り値を終了状態としてQosmosへ返す)
             if (child->sval == "main") {
                 this->check_main_signature(child);
             }
