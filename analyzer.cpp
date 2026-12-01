@@ -4,7 +4,8 @@
 
 #include "analyzer.hpp"
 
-// ハードウェア変数の定義表 (公開するのは，CPU内部レジスタと，ボード上の周辺機器を操作するレジスタ．どちらも，変数として読み書きするのはカーネルモードで動くOSだけ)
+// ハードウェア変数の定義表
+// 公開するのは，CPU内部レジスタと，ボード上の周辺機器を操作するレジスタである．どちらも，変数として読み書きするのはカーネルモードで動くQosmosだけである．
 // 読み書き可否は，表の各レジスタをカーネルモードのCPUの命令で読み出せるか・書き込めるかに合わせる．
 // 型は，どのレジスタも番地・大きさ・サイクル数・状態を表すビット列のいずれかで負の値を持たないため，全てunsigned int
 static const std::vector<symbol_t> g_hw_vars = {
@@ -757,7 +758,7 @@ void Analyzer::collect_globals() {
                     folded->type = type_t{BASE_INT, init.is_signed};
                     folded->loc = child->children[0]->loc;
                     // 差し替え前の旧部分木はあえて解放しない
-                    // (ASTは全ノードをdeleteせず，プロセス終了時のOS回収に任せる方針のため)
+                    // (ASTは全ノードをdeleteせず，コンパイラの終了時にOSがメモリを回収するのに任せる方針のため)
                     child->children[0] = folded;  // 初期化式の子要素を計算済みのリテラルで更新する
                 }
                 // ソース宣言のグローバル変数はnewでヒープ確保し解放しない (型に関係なく1変数=1ワード(4バイト)使う)
@@ -774,7 +775,7 @@ void Analyzer::collect_globals() {
         // シンボルを，関数本体の名前解決で探す範囲(スコープ)に登録してから本体の文を検査する
         else if (child->kind == ND_FUNC_DEF) {
             // mainの場合 (出力先ごとに決まった形でだけ定義できる．ROMは値を受け渡す呼び出し元が存在しないため戻り値も引数も持たず，
-            //  実行ファイルはQosmosがコマンド名と引数を渡し，mainの戻り値を終了状態として受け取る)
+            //  実行ファイルは，Qosmosがプロセスへ渡すコマンド名と引数をmainで受け取り，mainの戻り値を終了状態としてQosmosへ返す)
             if (child->sval == "main") {
                 this->check_main_signature(child);
             }
@@ -1061,7 +1062,7 @@ void Analyzer::check_main_signature(const node_t *func) const {
     }
     signature += ")";
 
-    // 実行ファイルの場合 (Qosmosが引数を渡すため，引数を使わない形と受け取る形のどちらかにする)
+    // 実行ファイルの場合 (Qosmosがプロセスへ引数を渡すため，引数を使わない形と受け取る形のどちらかにする)
     if (this->is_bin_mode_) {
         if (signature != "int main(void)" && signature != "int main(int, char **)") {
             throw std::string("compiler error: 'main' must be 'int main(void)' or 'int main(int, char **)' at ")
@@ -1755,7 +1756,7 @@ void Analyzer::analyze_lvalue(node_t *expr) {
 }
 
 // 実行ファイル用に解析する場合に，ハードウェア変数の読み書きをエラーにする
-// (実行ファイルはユーザーモードで動かす前提で，ハードウェア変数を変数として読み書きするのはカーネルモードで動くOSだけのため)
+// (実行ファイルのプロセスはユーザーモードで動き，ハードウェア変数を変数として読み書きするのはカーネルモードで動くQosmosだけのため)
 void Analyzer::check_register_access(const symbol_t *sym, const node_t *expr) const {
     // 実行ファイル用に解析していて，対象がハードウェア変数の場合
     if (this->is_bin_mode_ && sym->location == LOC_REGISTER) {
@@ -2411,7 +2412,7 @@ void Analyzer::analyze_expr(node_t *expr) {
             return;
         }
 
-        // 組み込み関数syscall: システムコールを呼び，OSが返した戻り値(int)を返す
+        // 組み込み関数syscall: システムコールを呼び，Qosmosが返した戻り値(int)を返す
         // 番号と引数はintの引数である(ポインタはintへキャストして渡す)
         case ND_SYSCALL:
             for (size_t i = 0; i < expr->children.size(); i++) {
@@ -2421,14 +2422,14 @@ void Analyzer::analyze_expr(node_t *expr) {
                 Analyzer::check_assignable(type_t{BASE_INT, true}, expr->children[i],
                                            i == 0 ? std::string("syscall number") : "syscall argument " + std::to_string(i));
             }
-            // OSが返す戻り値の型(int)を，式の型にする
+            // Qosmosが返す戻り値の型(int)を，式の型にする
             expr->type = type_t{BASE_INT, true};
             return;
 
         // 組み込み関数sysret: ユーザーモードへ戻る．値を返さない(void)
         case ND_SYSRET:
             // 実行ファイル用に解析する場合はエラーにする
-            // (実行ファイルはユーザーモードで動かす前提で，ユーザーモードへ戻る命令はユーザーモードで実行すると例外になるため)
+            // (実行ファイルのプロセスはユーザーモードで動き，ユーザーモードへ戻る命令はユーザーモードで実行すると例外になるため)
             if (this->is_bin_mode_) {
                 throw std::string("compiler error: 'sysret' cannot be used in an executable at ")
                       + loc_to_string(expr->loc);
