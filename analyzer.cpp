@@ -19,6 +19,7 @@ static const std::vector<symbol_t> g_hw_vars = {
     {"ECAUSE",    {BASE_INT, false}, LOC_REGISTER, 0x16, true,  false},  // 例外の原因
     {"IENTRY",    {BASE_INT, false}, LOC_REGISTER, 0x17, true,  true},   // 割り込みハンドラの番地
     {"TINTERVAL", {BASE_INT, false}, LOC_REGISTER, 0x18, true,  true},   // 割り込み周期(クロックのサイクル数．0なら割り込まない)
+    {"TCOUNT",    {BASE_INT, false}, LOC_REGISTER, 0x19, true,  true},   // タイマーが数えたサイクル数
     {"BTN",       {BASE_INT, false}, LOC_REGISTER, 0x20, true,  false},  // タクトスイッチ
     {"DIPSW",     {BASE_INT, false}, LOC_REGISTER, 0x21, true,  false},  // DIPスイッチ
     {"LED",       {BASE_INT, false}, LOC_REGISTER, 0x22, false, true},   // LED
