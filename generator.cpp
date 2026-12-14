@@ -1265,8 +1265,8 @@ std::string Generator::substitute_asm_line(const std::string &line, const node_t
 // r{dst} = r{lhs} op r{rhs} となる演算命令を出力する (is_signedは符号付きで演算するか)
 // 二項演算と複合代入で共用する (剰余だけはdiv/divuの4引数形式)
 void Generator::gen_binop_instr(const std::string &op, bool is_signed, int dst, int lhs, int rhs) {
-    // 剰余: div/divuは商をrdへ・余りをimmが指すレジスタ番地へ格納する
-    // 商をr{rhs}に捨て，余りをr{dst}(番地dst)へ得る
+    // 剰余: div/divuは商をrdへ・余りをimmが指すレジスタ番号のレジスタへ格納する
+    // 商をr{rhs}に捨て，余りをr{dst}(レジスタ番号dst)へ得る
     if (op == "%") {
         (*this->out_) << "    " << (is_signed ? "div" : "divu") << " r" << lhs << " r" << rhs
                         << " r" << rhs << " " << dst << "\n";

@@ -70,8 +70,8 @@ struct symbol_t {
     std::string name;       // 変数名
     type_t type;            // 型情報
     location_t location;    // 置き場所の種別
-    int address;            // レジスタ番地 / メモリ絶対番地 / フレーム内オフセット / 定数値の32ビットのビット列 (locationに応じて解釈)
-    bool readable;          // 読み込み可能かどうか (falseの参照はコンパイルエラー)
+    int address;            // レジスタ番号 / メモリ絶対番地 / フレーム内オフセット / 定数値の32ビットのビット列 (locationに応じて解釈)
+    bool readable;          // 読み出し可能かどうか (falseの参照はコンパイルエラー)
     bool writable;          // 書き込み可能かどうか (falseへの代入はコンパイルエラー)
 };
 

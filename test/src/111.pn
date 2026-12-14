@@ -1,28 +1,28 @@
 // Qosmosがカーネルモードで使うハードウェア変数と，動作状態を切り替える組み込み関数
-// (SP・KENTRY〜TCOUNTの読み出し・書き込みが番地0x10〜0x19のレジスタとの転送になり，
+// (SP・KENTRY〜TCOUNTの読み出し・書き込みがレジスタ番号0x10〜0x19のレジスタとの転送になり，
 //  sysret()がsysretの命令1つになる．フレームを持たない関数ではSPへ書き込める)
 unsigned int user_sp;
 unsigned int kernel_sp;
 
 // システムコール・例外・割り込みに共通のハンドラ: SPをカーネルのスタックへ切り替えてから，ユーザーのSPへ戻してsysret()で戻る
 void handler(void) {
-    user_sp = SP;           // 番地0x10から読み出す
-    SP = kernel_sp;         // 番地0x10へ書き込む
-    KRET = KRET;            // 番地0x12の読み出しと書き込み
+    user_sp = SP;           // レジスタ番号0x10のレジスタから読み出す
+    SP = kernel_sp;         // レジスタ番号0x10のレジスタへ書き込む
+    KRET = KRET;            // レジスタ番号0x12のレジスタの読み出しと書き込み
     SP = user_sp;
     sysret();
 }
 
 void main(void) {
-    KENTRY = (unsigned int)handler;    // 関数の番地(先頭の命令のindex)を番地0x11へ書き込む
-    EENTRY = (unsigned int)handler;    // 番地0x15へ書き込む
-    IENTRY = (unsigned int)handler;    // 番地0x17へ書き込む
-    UBASE = 0x8000;                    // 番地0x13へ書き込む
-    USIZE = 0x4000;                    // 番地0x14へ書き込む
-    TINTERVAL = 100000;                // 番地0x18へ書き込む
-    TCOUNT = 0;                        // 番地0x19へ書き込む
-    LED = ECAUSE;                      // 番地0x16から読み出す
-    LED = UBASE + USIZE;               // 番地0x13・0x14から読み出す
-    LED = IENTRY + TINTERVAL + TCOUNT; // 番地0x17〜0x19から読み出す
+    KENTRY = (unsigned int)handler;    // 関数の番地(先頭の命令のindex)をレジスタ番号0x11のレジスタへ書き込む
+    EENTRY = (unsigned int)handler;    // レジスタ番号0x15のレジスタへ書き込む
+    IENTRY = (unsigned int)handler;    // レジスタ番号0x17のレジスタへ書き込む
+    UBASE = 0x8000;                    // レジスタ番号0x13のレジスタへ書き込む
+    USIZE = 0x4000;                    // レジスタ番号0x14のレジスタへ書き込む
+    TINTERVAL = 100000;                // レジスタ番号0x18のレジスタへ書き込む
+    TCOUNT = 0;                        // レジスタ番号0x19のレジスタへ書き込む
+    LED = ECAUSE;                      // レジスタ番号0x16のレジスタから読み出す
+    LED = UBASE + USIZE;               // レジスタ番号0x13・0x14のレジスタから読み出す
+    LED = IENTRY + TINTERVAL + TCOUNT; // レジスタ番号0x17〜0x19のレジスタから読み出す
     sysret();
 }

@@ -9,7 +9,7 @@
 // 読み書き可否は，表の各レジスタをカーネルモードのCPUの命令で読み出せるか・書き込めるかに合わせる．
 // 型は，どのレジスタも番地・大きさ・サイクル数・状態を表すビット列のいずれかで負の値を持たないため，全てunsigned int
 static const std::vector<symbol_t> g_hw_vars = {
-    // 名前        型                置き場所       番地   読み   書き
+    // 名前        型                置き場所       番号   読み   書き
     {"SP",        {BASE_INT, false}, LOC_REGISTER, 0x10, true,  true},   // スタックポインタ
     {"KENTRY",    {BASE_INT, false}, LOC_REGISTER, 0x11, true,  true},   // システムコールハンドラの番地
     {"KRET",      {BASE_INT, false}, LOC_REGISTER, 0x12, true,  true},   // カーネルモードからの戻り先
@@ -2077,9 +2077,9 @@ void Analyzer::analyze_expr(node_t *expr) {
                 throw std::string("compiler error: use of undeclared identifier '")
                       + source_name(expr->sval) + "' at " + loc_to_string(expr->loc);
             }
-            // 実行ファイル用に解析する場合は，ハードウェア変数の読み込みをエラーにする
+            // 実行ファイル用に解析する場合は，ハードウェア変数の読み出しをエラーにする
             this->check_register_access(sym, expr);
-            // 読み込みが禁止された変数の場合
+            // 読み出しが禁止された変数の場合
             if (!sym->readable) {
                 throw std::string("compiler error: '") + source_name(expr->sval)
                       + "' is not readable at " + loc_to_string(expr->loc);
