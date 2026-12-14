@@ -1728,7 +1728,7 @@ void Analyzer::analyze_struct_source(node_t *src, const type_t &dst, const std::
 }
 
 // 書き込み先・番地の取得対象になる式(左辺値)を検査し，名前解決と型注釈を行う
-// 値を読む側の検査(const変数の値への置き換え・読み取り可否)は当てない．書き込み先に当てると誤るため
+// 値を読む側の検査(const変数の値への置き換え・読み出し可否)は当てない．書き込み先に当てると誤るため
 void Analyzer::analyze_lvalue(node_t *expr) {
     // 変数の場合
     if (expr->kind == ND_VAR) {
@@ -2057,7 +2057,7 @@ void Analyzer::analyze_expr(node_t *expr) {
             return;
         }
 
-        // 変数参照: 名前を解決し，読み取り可能か確認する
+        // 変数参照: 名前を解決し，読み出し可能か確認する
         case ND_VAR: {
             const symbol_t *sym = this->lookup_symbol(expr->sval);
             if (sym == nullptr) {
@@ -2297,7 +2297,7 @@ void Analyzer::analyze_expr(node_t *expr) {
             node_t *lhs = expr->children[0];   // 代入先(左辺)
             // 左辺を名前解決する
             // (変数はanalyze_exprの変数参照を通さない．値を読み出す側の検査であり，const変数を値のリテラルに置き換え，
-            //  読み取り不可の変数をエラーにする．書き込み先にその検査を当てると誤るが，
+            //  読み出し不可の変数をエラーにする．書き込み先にその検査を当てると誤るが，
             //  読み出し側では必要な振る舞いのため，analyze_expr自体は変えられない)
             this->analyze_lvalue(lhs);
             // 構造体そのものへの代入は，右辺の構造体の全ワードを写す単純代入(=)として検査する
@@ -2320,7 +2320,7 @@ void Analyzer::analyze_expr(node_t *expr) {
                 throw std::string("compiler error: '") + source_name(lhs->sym->name)
                       + "' is not writable at " + loc_to_string(lhs->loc);
             }
-            // 複合代入(+=等)は左辺を読みもするので，読み取り可能でもなければならない
+            // 複合代入(+=等)は左辺を読みもするので，読み出し可能でもなければならない
             if (expr->sval != "=" && lhs->sym != nullptr && !lhs->sym->readable) {
                 throw std::string("compiler error: '") + source_name(lhs->sym->name)
                       + "' is not readable at " + loc_to_string(lhs->loc);
