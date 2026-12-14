@@ -1729,7 +1729,7 @@ void Analyzer::analyze_struct_source(node_t *src, const type_t &dst, const std::
 }
 
 // 書き込み先・番地の取得対象になる式(左辺値)を検査し，名前解決と型注釈を行う
-// 値を読む側の検査(const変数の値への置き換え・読み出し可否)は当てない．書き込み先に当てると誤るため
+// 値を読み出す側の検査(const変数の値への置き換え・読み出し可否)は当てない．書き込み先に当てると誤るため
 void Analyzer::analyze_lvalue(node_t *expr) {
     // 変数の場合
     if (expr->kind == ND_VAR) {
