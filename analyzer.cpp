@@ -1008,10 +1008,7 @@ int Analyzer::calc_array_words(const type_t &type) {
     }
 }
 
-// 型の論理バイト数を返す
-// 戻り値: sizeofの値と，ポインタに整数を足し引きするときにずらす単位に使うバイト数．
-//         スカラーと配列はワード境界を考慮しない大きさで，配列は「要素数 × 要素型のバイト数」．
-//         構造体は実際に占める大きさ(メンバの合計ワード数×4)
+// 型のsizeofの値(バイト数)を返す
 int type_size_bytes(const type_t &type, const std::map<std::string, struct_def_t> &struct_defs) {
     // ポインタとその配列の場合 (指す先の型によらず，要素は番地を保持する4バイト．構造体型より先に判定する)
     if (type.pointer_depth > 0) {

@@ -88,7 +88,7 @@ struct struct_def_t {
     int total_words;                       // 構造体全体が占めるワード数
 };
 
-// 型の論理バイト数を返す (配列は要素数×要素のバイト数．構造体はstruct_defsのメンバ構成から求める)
+// 型のsizeofの値(バイト数)を返す
 int type_size_bytes(const type_t &type, const std::map<std::string, struct_def_t> &struct_defs);
 
 // 意味解析の結果 (コード生成が参照する情報をまとめたもの．各表はアナライザが保持する実体を指す)
