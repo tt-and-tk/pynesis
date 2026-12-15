@@ -1008,8 +1008,7 @@ int Analyzer::calc_array_words(const type_t &type) {
     }
 }
 
-// 型の論理バイト数を返す (sizeof・ポインタ演算の単位用．C言語準拠で実メモリのワード境界は考慮しない)
-// 配列は「要素数 × 要素型のバイト数」を返す．構造体はメンバの合計ワード数から求める(構造体定義の参照が必要)
+// 型のsizeofの値(バイト数)を返す
 int type_size_bytes(const type_t &type, const std::map<std::string, struct_def_t> &struct_defs) {
     // ポインタとその配列の場合 (指す先の型によらず，要素は番地を保持する4バイト．構造体型より先に判定する)
     if (type.pointer_depth > 0) {
@@ -1665,7 +1664,6 @@ void Analyzer::check_scalar_operand(const node_t *target, const std::string &ope
 // 評価した結果の値(整数・ポインタ)を使う式を検査する
 // (代入の右辺・引数・戻り値・演算のオペランド等．書き込み先や&の対象として使う式はanalyze_lvalueで検査する)
 // 値を持たないvoid(戻り値のない関数呼び出し)・構造体をエラーにし，配列は先頭要素へのポインタとして型を書き込む
-// (配列を代入の右辺・引数・演算等に使うと，C言語と同じく先頭要素の番地を表す)
 // 構造体・配列の扱いは式文，およびfor文の更新部に書いた式と共通のため，その検査に任せる．
 // その検査は構造体の代入式を許すため，ここでは構造体の代入式とvoidを検査する
 void Analyzer::analyze_value(node_t *expr) {
@@ -1901,7 +1899,7 @@ void Analyzer::analyze_binop(node_t *expr) {
     // ポインタに整数を足し引きする場合 (ポインタ+整数・整数+ポインタ・ポインタ-整数)
     const bool is_pointer_offset =
         (op == "+" || op == "-") && is_pointer_value(lhs) && !is_func_pointer(lhs) && !is_rhs_pointer;   // ポインタ±整数か
-    // (加算は左右を入れ替えても結果が同じ(n + pとp + nは同じ番地)ため，C言語と同じく整数+ポインタも許す．
+    // (加算は左右を入れ替えても結果が同じ(n + pとp + nは同じ番地)ため，整数+ポインタも許す．
     //  整数-ポインタは意味を持たないため許さない)
     const bool is_offset_pointer =
         op == "+" && !is_lhs_pointer && is_pointer_value(rhs) && !is_func_pointer(rhs);                  // 整数+ポインタか

@@ -1923,7 +1923,7 @@ node_t *Parser::parse_primary() {
 long long Parser::parse_int_literal(const token_t &token) {
     const std::string &text = token.value;   // リテラルの文字列
     // リテラルは32ビットに収まる値に限る．10進はint型の範囲(0〜2147483647)，16進は0xFFFFFFFFまで
-    // (単項マイナスは別トークンとして扱われここでは付与されていないため，C言語同様リテラル自体の絶対値だけで判定する．
+    // (単項マイナスは別トークンとして扱われここでは付与されていないため，リテラル自体の絶対値だけで判定する．
     //  そのため-2147483648(intの最小値)は10進では表現できない)
     const bool is_hex = text.size() >= 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X');   // 16進表記か
     const long long max_value = is_hex ? 0xFFFFFFFFLL : 2147483647LL;                                 // 書ける最大値
