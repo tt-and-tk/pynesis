@@ -9,7 +9,7 @@
 // 読み書き可否は，表の各レジスタをカーネルモードのCPUの命令で読み出せるか・書き込めるかに合わせる．
 // 型は，どのレジスタも番地・大きさ・サイクル数・状態を表すビット列のいずれかで負の値を持たないため，全てunsigned int
 static const std::vector<symbol_t> g_hw_vars = {
-    // 名前        型                置き場所       番地   読み   書き
+    // 名前        型                置き場所       番号   読み   書き
     {"SP",        {BASE_INT, false}, LOC_REGISTER, 0x10, true,  true},   // スタックポインタ
     {"KENTRY",    {BASE_INT, false}, LOC_REGISTER, 0x11, true,  true},   // システムコールハンドラの番地
     {"KRET",      {BASE_INT, false}, LOC_REGISTER, 0x12, true,  true},   // カーネルモードからの戻り先
@@ -1728,7 +1728,7 @@ void Analyzer::analyze_struct_source(node_t *src, const type_t &dst, const std::
 }
 
 // 書き込み先・番地の取得対象になる式(左辺値)を検査し，名前解決と型注釈を行う
-// 値を読む側の検査(const変数の値への置き換え・読み取り可否)は当てない．書き込み先に当てると誤るため
+// 値を読み出す側の検査(const変数の値への置き換え・読み出し可否)は当てない．書き込み先に当てると誤るため
 void Analyzer::analyze_lvalue(node_t *expr) {
     // 変数の場合
     if (expr->kind == ND_VAR) {
@@ -2057,7 +2057,7 @@ void Analyzer::analyze_expr(node_t *expr) {
             return;
         }
 
-        // 変数参照: 名前を解決し，読み取り可能か確認する
+        // 変数参照: 名前を解決し，読み出し可能か確認する
         case ND_VAR: {
             const symbol_t *sym = this->lookup_symbol(expr->sval);
             if (sym == nullptr) {
@@ -2077,9 +2077,9 @@ void Analyzer::analyze_expr(node_t *expr) {
                 throw std::string("compiler error: use of undeclared identifier '")
                       + source_name(expr->sval) + "' at " + loc_to_string(expr->loc);
             }
-            // 実行ファイル用に解析する場合は，ハードウェア変数の読み込みをエラーにする
+            // 実行ファイル用に解析する場合は，ハードウェア変数の読み出しをエラーにする
             this->check_register_access(sym, expr);
-            // 読み込みが禁止された変数の場合
+            // 読み出しが禁止された変数の場合
             if (!sym->readable) {
                 throw std::string("compiler error: '") + source_name(expr->sval)
                       + "' is not readable at " + loc_to_string(expr->loc);
@@ -2297,7 +2297,7 @@ void Analyzer::analyze_expr(node_t *expr) {
             node_t *lhs = expr->children[0];   // 代入先(左辺)
             // 左辺を名前解決する
             // (変数はanalyze_exprの変数参照を通さない．値を読み出す側の検査であり，const変数を値のリテラルに置き換え，
-            //  読み取り不可の変数をエラーにする．書き込み先にその検査を当てると誤るが，
+            //  読み出し不可の変数をエラーにする．書き込み先にその検査を当てると誤るが，
             //  読み出し側では必要な振る舞いのため，analyze_expr自体は変えられない)
             this->analyze_lvalue(lhs);
             // 構造体そのものへの代入は，右辺の構造体の全ワードを写す単純代入(=)として検査する
@@ -2320,7 +2320,7 @@ void Analyzer::analyze_expr(node_t *expr) {
                 throw std::string("compiler error: '") + source_name(lhs->sym->name)
                       + "' is not writable at " + loc_to_string(lhs->loc);
             }
-            // 複合代入(+=等)は左辺を読みもするので，読み取り可能でもなければならない
+            // 複合代入(+=等)は左辺を読みもするので，読み出し可能でもなければならない
             if (expr->sval != "=" && lhs->sym != nullptr && !lhs->sym->readable) {
                 throw std::string("compiler error: '") + source_name(lhs->sym->name)
                       + "' is not readable at " + loc_to_string(lhs->loc);

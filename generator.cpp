@@ -1265,8 +1265,8 @@ std::string Generator::substitute_asm_line(const std::string &line, const node_t
 // r{dst} = r{lhs} op r{rhs} となる演算命令を出力する (is_signedは符号付きで演算するか)
 // 二項演算と複合代入で共用する (剰余だけはdiv/divuの4引数形式)
 void Generator::gen_binop_instr(const std::string &op, bool is_signed, int dst, int lhs, int rhs) {
-    // 剰余: div/divuは商をrdへ・余りをimmが指すレジスタ番地へ格納する
-    // 商をr{rhs}に捨て，余りをr{dst}(番地dst)へ得る
+    // 剰余: div/divuは商をrdへ・余りをimmが指すレジスタ番号のレジスタへ格納する
+    // 商をr{rhs}に捨て，余りをr{dst}(レジスタ番号dst)へ得る
     if (op == "%") {
         (*this->out_) << "    " << (is_signed ? "div" : "divu") << " r" << lhs << " r" << rhs
                         << " r" << rhs << " " << dst << "\n";
@@ -1326,7 +1326,7 @@ int Generator::calc_arg_offset(int arg_count, int index) {
 void Generator::gen_load(int reg, const symbol_t *sym, const loc_t &loc) {
     // レジスタ直結(ハードウェア変数)の場合
     if (sym->location == LOC_REGISTER) {
-        // mov rs1=番地, rd=r{reg} : r{reg} = register[番地] (即値を付けないとレジスタ間コピーになる)
+        // mov rs1=レジスタ番号, rd=r{reg} : r{reg} = register[レジスタ番号] (即値を付けないとレジスタ間コピーになる)
         (*this->out_) << "    mov fh r" << sym->address << " r" << reg << "\n";
         return;
     }
@@ -1360,7 +1360,7 @@ void Generator::gen_load(int reg, const symbol_t *sym, const loc_t &loc) {
 void Generator::gen_store(int reg, const symbol_t *sym) {
     // レジスタ直結(ハードウェア変数)の場合
     if (sym->location == LOC_REGISTER) {
-        // mov rs1=r{reg}, rd=番地 : register[番地] = r{reg}
+        // mov rs1=r{reg}, rd=レジスタ番号 : register[レジスタ番号] = r{reg}
         (*this->out_) << "    mov fh r" << reg << " r" << sym->address << "\n";
         return;
     }

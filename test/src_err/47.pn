@@ -1,5 +1,5 @@
 // expect: compiler error: 'LED' is not readable at src_err/47.pn:4
-// 意味解析エラー: 書き込み専用ハードウェア変数(LED)への複合代入は読み取りが必要なため不可 (異常系)
+// 意味解析エラー: 書き込み専用ハードウェア変数(LED)への複合代入は読み出しが必要なため不可 (異常系)
 void main(void) {
     LED += 1;
 }
