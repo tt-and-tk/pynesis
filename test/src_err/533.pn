@@ -1,5 +1,5 @@
 // expect: compiler error: 'Node' is already declared as a typedef at src_err/533.pn:3
-// 構文エラー: typedef名と構造体名は同じ名前空間にあり，同じ名前にできない (C言語と異なる) (異常系)
+// 構文エラー: 構造体の定義と同時に付ける別名は，その構造体名と同じ名前にできない (異常系)
 typedef struct Node {
     int value;
 } Node;
